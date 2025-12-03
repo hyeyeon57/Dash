@@ -1,0 +1,2207 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>스트레스 인사이트 대시보드</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: 'Pretendard', -apple-system, BlinkMacSystemFont,
+          system-ui, 'Segoe UI', sans-serif;
+        background: #f8f8fa;
+        color: #111111;
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden;
+        width: 100%;
+        display: flex;
+      }
+      
+      /* 사이드바 */
+      .sidebar {
+        width: 220px;
+        background: #4188de;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        height: 100vh;
+      }
+      .sidebar-header {
+        padding: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .sidebar-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 4px;
+      }
+      .sidebar-subtitle {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.6);
+      }
+      .sidebar-profile {
+        padding: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: #F5F5F5;
+      }
+      .profile-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .profile-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4188de, #5da4ef);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      .profile-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: #111111;
+        margin-bottom: 3px;
+      }
+      .profile-email {
+        font-size: 11px;
+        color: #767676;
+      }
+      .sidebar-tabs {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        background: #F5F5F5;
+        padding: 8px;
+        border-radius: 6px;
+        margin-top: 4px;
+      }
+      .sidebar-tab {
+        padding: 8px 12px;
+        font-size: 12px;
+        color: #505050;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: all 0.2s;
+      }
+      .sidebar-tab:hover {
+        background: rgba(0, 0, 0, 0.05);
+      }
+      .sidebar-tab.active {
+        background: white;
+        color: #111111;
+        font-weight: 600;
+      }
+      .tab-footer {
+        margin-top: auto;
+        padding-top: 12px;
+      }
+      .logout-btn {
+        width: 100%;
+        padding: 8px 12px;
+        background: #4188de;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .logout-btn:hover {
+        background: #5da4ef;
+      }
+
+      /* 메인 페이지 */
+      .page {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+        max-width: calc(1920px - 220px);
+      }
+      @media (min-width: 1921px) {
+        body {
+          max-width: 1920px;
+          margin: 0 auto;
+        }
+        .page {
+          max-width: calc(1920px - 220px);
+        }
+      }
+
+      /* 헤더 */
+      /* 날짜 필터 */
+      .date-filter {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .date-range-picker-wrapper {
+        position: relative;
+        display: inline-block;
+      }
+      .date-range-display {
+        padding: 6px 10px;
+        border: 1px solid #E5E5EC;
+        border-radius: 6px;
+        font-size: 12px;
+        color: #111111;
+        background: white;
+        cursor: pointer;
+        min-width: 200px;
+        text-align: center;
+        user-select: none;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .date-range-display:hover {
+        border-color: #4188de;
+      }
+      .date-range-icon {
+        margin-left: 8px;
+        font-size: 14px;
+      }
+      .custom-calendar {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        margin-top: 4px;
+        background: white;
+        border: 1px solid #E5E5EC;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        padding: 16px;
+        z-index: 1000;
+        display: none;
+        width: 320px;
+      }
+      .custom-calendar.show {
+        display: block;
+      }
+      .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .calendar-nav-btn {
+        background: none;
+        border: none;
+        font-size: 16px;
+        cursor: pointer;
+        padding: 4px 8px;
+        color: #111111;
+        border-radius: 4px;
+      }
+      .calendar-nav-btn:hover {
+        background: #f5f5f5;
+      }
+      .calendar-month-year {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .calendar-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+        margin-bottom: 8px;
+      }
+      .calendar-weekday {
+        text-align: center;
+        font-size: 11px;
+        color: #767676;
+        font-weight: 500;
+        padding: 4px;
+      }
+      .calendar-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .calendar-day {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        cursor: pointer;
+        border-radius: 4px;
+        position: relative;
+        border: 1px solid transparent;
+      }
+      .calendar-day:hover {
+        background: #f5f5f5;
+      }
+      .calendar-day.other-month {
+        color: #ccc;
+      }
+      .calendar-day.disabled {
+        color: #ddd;
+        cursor: not-allowed;
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .calendar-day.selected {
+        background: #4188de;
+        color: white;
+        font-weight: 600;
+      }
+      .calendar-day.in-range {
+        background: #e8f4fd;
+        color: #4188de;
+      }
+      .calendar-day.range-start,
+      .calendar-day.range-end {
+        background: #4188de;
+        color: white;
+        font-weight: 600;
+      }
+      .date-input {
+        padding: 6px 10px;
+        border: 1px solid #E5E5EC;
+        border-radius: 6px;
+        font-size: 12px;
+        color: #111111;
+        background: white;
+        cursor: pointer;
+      }
+      .date-input:focus {
+        outline: none;
+        border-color: #4188de;
+        box-shadow: 0 0 0 2px rgba(65, 136, 222, 0.1);
+      }
+      .date-separator {
+        color: #767676;
+        font-size: 12px;
+      }
+      .filter-btn,
+      .reset-btn,
+      .week-btn {
+        padding: 6px 14px;
+        border: none;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-left: 4px;
+      }
+      .filter-btn {
+        background: #4188de;
+        color: white;
+      }
+      .filter-btn:hover {
+        background: #5da4ef;
+      }
+      .reset-btn {
+        background: #F5F5F5;
+        color: #505050;
+      }
+      .reset-btn:hover {
+        background: #E5E5EC;
+      }
+      .week-btn {
+        background: #f0f8ff;
+        color: #4188de;
+        border: 1px solid #4188de;
+      }
+      .week-btn:hover {
+        background: #e0f0ff;
+      }
+
+      .page-header {
+        background: white;
+        padding: 12px 20px;
+        border-bottom: 1px solid #E5E5EC;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+      }
+      .page-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111111;
+      }
+      .page-subtitle {
+        font-size: 12px;
+        color: #505050;
+        margin-top: 2px;
+      }
+
+      /* 메인 콘텐츠 */
+      .page-content {
+        flex: 1;
+        padding: 12px 16px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: #f8f8fa;
+      }
+
+      /* 통합 스토리 섹션 */
+      .insight-summary {
+        background: white;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 10px;
+        color: #111111;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E5E5EC;
+      }
+      .insight-summary-title {
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 4px;
+        opacity: 0.95;
+      }
+      .insight-summary-content {
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .insight-summary-highlight {
+        background: rgba(255, 255, 255, 0.25);
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-weight: 700;
+      }
+
+      /* KPI 카드 */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .kpi-card {
+        background: white;
+        border-radius: 8px;
+        padding: 10px 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E5E5EC;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .kpi-label {
+        font-size: 10px;
+        color: #767676;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .kpi-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: #4188de;
+        display: flex;
+        align-items: baseline;
+        gap: 3px;
+        line-height: 1.2;
+      }
+      .kpi-unit {
+        font-size: 11px;
+        font-weight: 500;
+        color: #505050;
+      }
+      .kpi-trend {
+        font-size: 9px;
+        color: #4188de;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-top: 2px;
+      }
+      .kpi-trend.down {
+        color: #5da4ef;
+      }
+
+      /* 메인 그리드 - 3열 레이아웃 */
+      .main-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .main-grid-wide {
+        grid-column: span 2;
+      }
+      @media (max-width: 1400px) {
+        .main-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .main-grid-wide {
+          grid-column: span 1;
+        }
+      }
+
+      /* 카드 */
+      .card {
+        background: white;
+        border-radius: 8px;
+        padding: 8px 10px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E5E5EC;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        height: 100%;
+      }
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 6px;
+        margin-bottom: 2px;
+      }
+      .card-title {
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #111111;
+      }
+      .card-title-pill {
+        font-size: 8px;
+        padding: 2px 5px;
+        border-radius: 4px;
+        border: 1px solid #E5E5EC;
+        color: #767676;
+        background: #e5f5fd;
+      }
+      .card-meta {
+        font-size: 9px;
+        color: #505050;
+      }
+      .card-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .canvas-wrap {
+        position: relative;
+        width: 100%;
+        flex: 1;
+        min-height: 120px;
+        max-height: 140px;
+      }
+      .canvas-wrap-small {
+        min-height: 100px;
+        max-height: 120px;
+      }
+      .canvas-wrap-medium {
+        min-height: 140px;
+        max-height: 160px;
+      }
+
+      /* 히트맵 컨테이너 */
+      .heatmap-container {
+        background: white;
+        border-radius: 8px;
+        padding: 4px 6px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E5E5EC;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .heatmap-container .card-header {
+        margin-bottom: 2px;
+        padding: 4px 0;
+      }
+      .heatmap-container .card-body {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+        padding: 2px 0;
+      }
+      .heatmap-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9px;
+        table-layout: fixed;
+      }
+      .heatmap-table th,
+      .heatmap-table td {
+        border: 1px solid #E5E5EC;
+        padding: 5px 3px;
+        text-align: center;
+        white-space: nowrap;
+        height: 28px;
+        line-height: 18px;
+        vertical-align: middle;
+      }
+      .heatmap-table th:first-child,
+      .heatmap-table td:first-child {
+        width: 15%;
+      }
+      .heatmap-table th:nth-child(2),
+      .heatmap-table td:nth-child(2) {
+        width: 17%;
+      }
+      .heatmap-table th:nth-child(3),
+      .heatmap-table td:nth-child(3) {
+        width: 17%;
+      }
+      .heatmap-table th:nth-child(4),
+      .heatmap-table td:nth-child(4) {
+        width: 17%;
+      }
+      .heatmap-table th:nth-child(5),
+      .heatmap-table td:nth-child(5) {
+        width: 17%;
+      }
+      .heatmap-table th:nth-child(6),
+      .heatmap-table td:nth-child(6) {
+        width: 17%;
+      }
+      .heatmap-table th {
+        background: #e5f5fd;
+        font-weight: 600;
+        color: #505050;
+        font-size: 8px;
+      }
+      .heatmap-table tbody tr {
+        transition: all 0.15s;
+      }
+      .heatmap-table tbody tr:hover {
+        background: #e5f5fd;
+      }
+      .heatmap-cell {
+        font-weight: 600;
+        font-size: 9px;
+      }
+      .heatmap-stress {
+        font-weight: 700;
+        font-size: 9px;
+      }
+      .heat-cell {
+        width: 100%;
+        max-width: 60px;
+        min-width: 40px;
+        height: 14px;
+        border-radius: 2px;
+        margin: 0 auto;
+        position: relative;
+        overflow: hidden;
+      }
+      .heat-low { background: #dcfce7; }
+      .heat-mid { background: #fef3c7; }
+      .heat-high { background: #fee2e2; }
+      .heat-very-high { background: #fecaca; }
+
+      /* 하단 섹션 */
+      .bottom-section {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      @media (max-width: 1400px) {
+        .bottom-section {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* 데이터 편집 테이블 */
+      .data-editor {
+        background: white;
+        border-radius: 8px;
+        padding: 4px 6px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E5E5EC;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .data-editor .card-header {
+        margin-bottom: 2px;
+        padding: 4px 0;
+      }
+      .data-editor table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9px;
+        table-layout: fixed;
+      }
+      .data-editor th,
+      .data-editor td {
+        border: 1px solid #E5E5EC;
+        padding: 5px 3px;
+        text-align: center;
+        white-space: nowrap;
+        height: 28px;
+        line-height: 18px;
+        vertical-align: middle;
+      }
+      /* 데이터 편집 테이블 - 공통 컬럼을 히트맵과 정확히 동일한 픽셀 너비로 */
+      /* 공통 컬럼: 요일, 수면, 공부, 음식, 스트레스 - 모두 히트맵과 동일한 너비로 */
+      .data-editor th:first-child,
+      .data-editor td:first-child {
+        width: 15%; /* 요일 - 히트맵과 동일 */
+      }
+      .data-editor th:nth-child(2),
+      .data-editor td:nth-child(2) {
+        width: 17%; /* 수면 - 히트맵과 동일 */
+      }
+      .data-editor th:nth-child(3),
+      .data-editor td:nth-child(3) {
+        width: 17%; /* 공부 - 히트맵과 동일 */
+      }
+      .data-editor th:nth-child(4),
+      .data-editor td:nth-child(4) {
+        width: 17%; /* 음식 - 히트맵과 동일 */
+      }
+      .data-editor th:nth-child(5),
+      .data-editor td:nth-child(5) {
+        width: 17%; /* 스트레스 - 히트맵과 동일 (17%) */
+      }
+      .data-editor th {
+        background: #e5f5fd;
+        font-weight: 600;
+        color: #505050;
+        font-size: 8px;
+      }
+      .data-editor input {
+        width: 100%;
+        max-width: 60px;
+        padding: 3px 4px;
+        border: 1px solid #E5E5EC;
+        border-radius: 3px;
+        text-align: center;
+        font-size: 9px;
+        box-sizing: border-box;
+        height: 20px;
+        line-height: 14px;
+      }
+      .data-editor input:focus {
+        outline: none;
+        border-color: #4188de;
+        box-shadow: 0 0 0 2px rgba(65, 136, 222, 0.1);
+      }
+      .save-btn {
+        padding: 6px 16px;
+        background: #4188de;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .save-btn:hover {
+        background: #5da4ef;
+      }
+
+      /* 데이터 편집 + 히트맵 (위쪽, 같은 행) */
+      .top-data-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      @media (max-width: 1200px) {
+        .top-data-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* VS 그래프 그리드 (아래쪽) */
+      .vs-charts-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      @media (max-width: 1400px) {
+        .vs-charts-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 900px) {
+        .vs-charts-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .vs-chart-container {
+        background: white;
+        border-radius: 8px;
+        padding: 10px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border: 1px solid #E5E5EC;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .vs-chart-container .card-header {
+        margin-bottom: 4px;
+      }
+      .vs-chart-container .canvas-wrap {
+        min-height: 200px;
+        max-height: 250px;
+        flex: 1;
+      }
+
+      /* 커스텀 범례 (체크박스 스타일) */
+      .custom-legend {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 8px;
+        padding: 8px;
+        background: #f8f8fa;
+        border-radius: 6px;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        user-select: none;
+        font-size: 11px;
+        color: #111111;
+        padding: 4px;
+        border-radius: 4px;
+        transition: background 0.2s;
+      }
+      .legend-item:hover {
+        background: #e5f5fd;
+      }
+      .legend-item.disabled {
+        opacity: 0.4;
+      }
+      .legend-checkbox {
+        width: 16px;
+        height: 16px;
+        border: 2px solid #E5E5EC;
+        border-radius: 3px;
+        background: white;
+        position: relative;
+        flex-shrink: 0;
+      }
+      .legend-checkbox.checked {
+        background: #4188de;
+        border-color: #4188de;
+      }
+      .legend-checkbox.checked::after {
+        content: '✓';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 11px;
+        font-weight: bold;
+      }
+      .legend-color {
+        width: 24px;
+        height: 14px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .legend-label {
+        font-weight: 500;
+        flex: 1;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">스트레스 대시보드</div>
+        <div class="sidebar-subtitle">Insight Analytics</div>
+      </div>
+      <div class="sidebar-profile">
+        <div class="profile-info">
+          <div class="profile-avatar">관</div>
+          <div>
+            <div class="profile-name">관리자</div>
+            <div class="profile-email">admin@dashboard.com</div>
+          </div>
+        </div>
+        <div class="sidebar-tabs">
+          <div class="sidebar-tab active">대시보드</div>
+          <div class="sidebar-tab">설정</div>
+        </div>
+        <div class="tab-footer">
+          <button class="logout-btn" onclick="handleLogout()">
+            <span>로그아웃</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">스트레스 인사이트 대시보드</div>
+          <div class="page-subtitle">수면 · 공부 · 배달 음식 · 주간 패턴 분석</div>
+        </div>
+        <div class="date-filter">
+          <div class="date-range-picker-wrapper">
+            <div class="date-range-display" id="dateRangeDisplay" onclick="toggleDateRangeCalendar()">
+              <span id="dateRangeText">날짜 범위 선택</span>
+              <span class="date-range-icon">📅</span>
+            </div>
+            <div class="custom-calendar" id="dateRangeCalendar"></div>
+          </div>
+          <button class="filter-btn" onclick="applyDateFilter()">필터 적용</button>
+          <button class="reset-btn" onclick="resetDateFilter()">초기화</button>
+          <button class="week-btn" onclick="selectThisWeek()">이번 주</button>
+          <button class="week-btn" onclick="selectLastWeek()">지난 주</button>
+        </div>
+      </div>
+
+      <div class="page-content">
+        <!-- 통합 스토리 섹션 -->
+        <div class="insight-summary">
+          <div class="insight-summary-title">📊 이번 주 핵심 인사이트</div>
+          <div class="insight-summary-content" id="insightContent">
+            데이터 분석 중...
+          </div>
+        </div>
+
+        <!-- KPI 카드 -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">평균 스트레스</div>
+            <div class="kpi-value">
+              5.7<span class="kpi-unit">/10</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">최고 스트레스일</div>
+            <div class="kpi-value">
+              수요일<span class="kpi-unit">(8점)</span>
+            </div>
+            <div class="kpi-trend">↑ 위험</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">최저 스트레스일</div>
+            <div class="kpi-value">
+              토요일<span class="kpi-unit">(3점)</span>
+            </div>
+            <div class="kpi-trend">↓ 안정</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">평균 수면</div>
+            <div class="kpi-value">
+              5.7<span class="kpi-unit">시간</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 데이터 편집 + 히트맵 (위쪽, 같은 행에) -->
+        <div class="top-data-grid">
+          <!-- 데이터 편집 테이블 -->
+          <div class="data-editor">
+            <div class="card-header" style="margin-bottom: 4px;">
+              <div>
+                <div class="card-title">데이터 편집</div>
+                <div class="card-meta">요일별 값 수정</div>
+              </div>
+            </div>
+            <table id="dataTable">
+              <thead>
+                <tr>
+                  <th>요일</th>
+                  <th>수면</th>
+                  <th>공부</th>
+                  <th>배달 음식</th>
+                  <th>스트레스</th>
+                </tr>
+              </thead>
+              <tbody id="dataTableBody"></tbody>
+            </table>
+            <div style="margin-top: 8px; text-align: right;">
+              <button class="save-btn" onclick="saveData()">저장</button>
+            </div>
+          </div>
+
+          <!-- 히트맵 -->
+          <div class="heatmap-container">
+            <div class="card-header">
+              <div>
+                <div class="card-title">
+                  주간 패턴 히트맵
+                  <span class="card-title-pill">결과</span>
+                </div>
+                <div class="card-meta">요일별 전체 패턴</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <table class="heatmap-table">
+                <thead>
+                  <tr>
+                    <th>요일</th>
+                    <th>수면</th>
+                    <th>공부</th>
+                    <th>배달 음식</th>
+                    <th>스트레스</th>
+                    <th>강도</th>
+                  </tr>
+                </thead>
+                <tbody id="heatmapBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- VS 그래프들 (아래쪽, 3개) -->
+        <div class="vs-charts-grid">
+          <!-- 수면 vs 스트레스 -->
+          <div class="vs-chart-container">
+            <div class="card-header">
+              <div>
+                <div class="card-title">수면 vs 스트레스</div>
+                <div class="card-meta">수면시간과 스트레스의 관계</div>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="vsChartSleep"></canvas>
+            </div>
+            <div class="custom-legend" id="legendSleep">
+              <div class="legend-item" data-index="0">
+                <div class="legend-checkbox checked"></div>
+                <div class="legend-color" style="background: #6100FF;"></div>
+                <span class="legend-label">수면 시간</span>
+              </div>
+              <div class="legend-item" data-index="1">
+                <div class="legend-checkbox checked"></div>
+                <div class="legend-color" style="background: #4188de; border: 1px solid #4188de;"></div>
+                <span class="legend-label">스트레스</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 공부 vs 스트레스 -->
+          <div class="vs-chart-container">
+            <div class="card-header">
+              <div>
+                <div class="card-title">공부 vs 스트레스</div>
+                <div class="card-meta">학습량과 스트레스</div>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="vsChartStudy"></canvas>
+            </div>
+            <div class="custom-legend" id="legendStudy">
+              <div class="legend-item" data-index="0">
+                <div class="legend-checkbox checked"></div>
+                <div class="legend-color" style="background: #39C3B6;"></div>
+                <span class="legend-label">공부시간</span>
+              </div>
+              <div class="legend-item" data-index="1">
+                <div class="legend-checkbox checked"></div>
+                <div class="legend-color" style="background: #4188de; border: 1px solid #4188de;"></div>
+                <span class="legend-label">스트레스</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 음식 vs 스트레스 -->
+          <div class="vs-chart-container">
+            <div class="card-header">
+              <div>
+                <div class="card-title">배달 음식 vs 스트레스</div>
+                <div class="card-meta">배달 음식과 스트레스</div>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="vsChartFood"></canvas>
+            </div>
+            <div class="custom-legend" id="legendFood">
+              <div class="legend-item" data-index="0">
+                <div class="legend-checkbox checked"></div>
+                <div class="legend-color" style="background: #F59917;"></div>
+                <span class="legend-label">배달 음식</span>
+              </div>
+              <div class="legend-item" data-index="1">
+                <div class="legend-checkbox checked"></div>
+                <div class="legend-color" style="background: #4188de; border: 1px solid #4188de;"></div>
+                <span class="legend-label">스트레스</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let labels = ['월', '화', '수', '목', '금', '토', '일'];
+      let sleepData = [6.2, 5.0, 4.8, 5.1, 4.9, 7.0, 6.8];
+      let stressData = [4, 7, 8, 7, 8, 3, 3];
+      let studyData = [2.0, 5.5, 6.0, 3.0, 2.5, 1.0, 1.5];
+      let foodData = [2, 4, 5, 3, 4, 2, 1];
+
+      // 기본 데이터
+      const defaultWeekly = [
+        { day: '월', sleep: 6.2, study: 2.0, food: 2, stress: 4 },
+        { day: '화', sleep: 5.0, study: 5.5, food: 4, stress: 7 },
+        { day: '수', sleep: 4.8, study: 6.0, food: 5, stress: 8 },
+        { day: '목', sleep: 5.1, study: 3.0, food: 3, stress: 6 },
+        { day: '금', sleep: 4.9, study: 2.5, food: 4, stress: 7 },
+        { day: '토', sleep: 7.0, study: 1.0, food: 2, stress: 3 },
+        { day: '일', sleep: 6.8, study: 1.5, food: 1, stress: 3 },
+      ];
+
+      // localStorage에서 데이터 불러오기
+      function loadSavedData() {
+        try {
+          const savedData = localStorage.getItem('stressDashboardData');
+          if (savedData) {
+            const parsed = JSON.parse(savedData);
+            // 저장된 데이터가 유효한지 확인
+            if (Array.isArray(parsed) && parsed.length === 7) {
+              return parsed.map(item => ({
+                day: item.day,
+                sleep: item.sleep || 0,
+                study: item.study || 0,
+                food: item.food || 0,
+                stress: item.stress || 0
+              }));
+            }
+          }
+        } catch (e) {
+          console.log('localStorage 불러오기 실패:', e);
+        }
+        return null;
+      }
+
+      // 저장된 데이터 불러오기 또는 기본값 사용 (기존 호환성)
+      let weekly = loadSavedData();
+      if (!weekly) {
+        weekly = defaultWeekly.map(item => ({ ...item }));
+      }
+
+      let vsChartSleep = null;
+      let vsChartStudy = null;
+      let vsChartFood = null;
+
+      // 데이터 업데이트 함수
+      function updateData() {
+        // 빈 데이터 처리
+        if (weekly.length === 0) {
+          sleepData = [];
+          stressData = [];
+          studyData = [];
+          foodData = [];
+          updateKPI();
+          updateHeatmap();
+          updateVSCharts();
+          updateInsight();
+          return;
+        }
+        
+        // 데이터 배열 초기화
+        sleepData = new Array(7).fill(0);
+        stressData = new Array(7).fill(0);
+        studyData = new Array(7).fill(0);
+        foodData = new Array(7).fill(0);
+        
+        weekly.forEach((item, idx) => {
+          if (idx < 7) {
+            sleepData[idx] = item.sleep || 0;
+            studyData[idx] = item.study || 0;
+            foodData[idx] = item.food || 0;
+            stressData[idx] = item.stress || 0;
+          }
+        });
+        
+        updateKPI();
+        updateHeatmap();
+        updateVSCharts();
+        updateInsight();
+      }
+
+      // 인사이트 자동 생성 함수
+      function updateInsight() {
+        const insightContent = document.getElementById('insightContent');
+        if (!insightContent) return;
+
+        // 빈 데이터 처리
+        if (weekly.length === 0 || stressData.length === 0) {
+          insightContent.innerHTML = '<span style="color: #767676;">선택한 기간에 데이터가 없습니다.</span>';
+          return;
+        }
+
+        // 평균값 계산
+        const avgSleep = sleepData.reduce((a, b) => a + b, 0) / sleepData.length;
+        const avgStudy = studyData.reduce((a, b) => a + b, 0) / studyData.length;
+        const avgFood = foodData.reduce((a, b) => a + b, 0) / foodData.length;
+        
+        // 스트레스 최고/최저 요일 찾기
+        const maxStressValue = Math.max(...stressData);
+        const minStressValue = Math.min(...stressData);
+        const maxStressIndices = [];
+        const minStressIndices = [];
+        
+        stressData.forEach((val, idx) => {
+          if (val === maxStressValue) maxStressIndices.push(idx);
+          if (val === minStressValue) minStressIndices.push(idx);
+        });
+        
+        const maxStressDays = maxStressIndices.map(idx => weekly[idx].day).join('·');
+        const minStressDay = weekly[minStressIndices[0]].day;
+        
+        // 최고 스트레스 요일들의 패턴 분석
+        const highStressDays = weekly.filter((item, idx) => maxStressIndices.includes(idx));
+        
+        // 최고 스트레스 요일들의 평균값 계산
+        const avgSleepInHigh = highStressDays.reduce((sum, d) => sum + d.sleep, 0) / highStressDays.length;
+        const avgStudyInHigh = highStressDays.reduce((sum, d) => sum + d.study, 0) / highStressDays.length;
+        const avgFoodInHigh = highStressDays.reduce((sum, d) => sum + d.food, 0) / highStressDays.length;
+        
+        // 패턴 감지: 최고 스트레스 요일들의 특징
+        const hasLowSleep = avgSleepInHigh < 6;
+        const hasHighStudy = avgStudyInHigh > avgStudy * 1.1; // 평균보다 10% 이상 높으면
+        const hasHighFood = avgFoodInHigh > avgFood * 1.2; // 평균보다 20% 이상 높으면
+        
+        // 영향력 있는 요인 찾기 (상관관계 계산)
+        const sleepCorr = calculateCorrelation(sleepData, stressData);
+        const studyCorr = calculateCorrelation(studyData, stressData);
+        const foodCorr = calculateCorrelation(foodData, stressData);
+        
+        const correlations = [
+          { name: '수면 시간', value: Math.abs(sleepCorr), type: 'sleep' },
+          { name: '학습량', value: Math.abs(studyCorr), type: 'study' },
+          { name: '배달 음식', value: Math.abs(foodCorr), type: 'food' }
+        ];
+        correlations.sort((a, b) => b.value - a.value);
+        const mostInfluential = correlations[0];
+        
+        // 인사이트 텍스트 생성
+        let factors = [];
+        if (hasLowSleep) factors.push(`<span class="insight-summary-highlight">수면 부족(&lt;6h)</span>`);
+        if (hasHighStudy) factors.push(`<span class="insight-summary-highlight">학습량 집중</span>`);
+        if (hasHighFood) factors.push(`<span class="insight-summary-highlight">배달 음식 증가</span>`);
+        
+        if (factors.length === 0) {
+          factors.push(`<span class="insight-summary-highlight">패턴 변화</span>`);
+        }
+        
+        let insightText = factors.join(' + ') + '가 ';
+        if (maxStressIndices.length > 0) {
+          insightText += `동시에 일어난 <strong>${maxStressDays}요일</strong>에 → 스트레스 최고점(${maxStressValue}점) 달성. `;
+        }
+        insightText += `가장 영향력 있는 요인은 <strong>${mostInfluential.name}</strong>이며, `;
+        insightText += `<strong>${minStressDay}요일</strong>이 가장 안정적.`;
+        
+        insightContent.innerHTML = insightText;
+      }
+
+      // 상관관계 계산 함수
+      function calculateCorrelation(x, y) {
+        const n = x.length;
+        const meanX = x.reduce((a, b) => a + b, 0) / n;
+        const meanY = y.reduce((a, b) => a + b, 0) / n;
+        
+        let numerator = 0;
+        let denomX = 0;
+        let denomY = 0;
+        
+        for (let i = 0; i < n; i++) {
+          const diffX = x[i] - meanX;
+          const diffY = y[i] - meanY;
+          numerator += diffX * diffY;
+          denomX += diffX * diffX;
+          denomY += diffY * diffY;
+        }
+        
+        const denominator = Math.sqrt(denomX * denomY);
+        return denominator === 0 ? 0 : numerator / denominator;
+      }
+
+      // 데이터 편집 테이블 생성
+      function initDataEditor() {
+        const tbody = document.getElementById('dataTableBody');
+        tbody.innerHTML = '';
+        
+        if (weekly.length === 0) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td colspan="5" style="text-align: center; color: #767676; padding: 20px;">데이터가 없습니다</td>';
+          tbody.appendChild(tr);
+          return;
+        }
+        
+        weekly.forEach((item, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${item.day}</td>
+            <td><input type="number" step="0.1" value="${item.sleep}" data-day="${idx}" data-type="sleep"></td>
+            <td><input type="number" step="0.1" min="0" value="${item.study}" data-day="${idx}" data-type="study"></td>
+            <td><input type="number" step="1" min="0" max="4" value="${item.food}" data-day="${idx}" data-type="food"></td>
+            <td><input type="number" step="0.1" value="${item.stress}" data-day="${idx}" data-type="stress"></td>
+          `;
+          tbody.appendChild(tr);
+        });
+        
+        // 입력 이벤트 리스너 - 실시간 업데이트
+        tbody.querySelectorAll('input').forEach(input => {
+          input.addEventListener('change', (e) => {
+            const dayIdx = parseInt(e.target.dataset.day);
+            const type = e.target.dataset.type;
+            let value = parseFloat(e.target.value) || 0;
+            weekly[dayIdx][type] = value;
+            updateData();
+            
+            // 실시간으로 localStorage에 저장 (주 단위)
+            saveCurrentWeek();
+          });
+        });
+      }
+
+      // 데이터 저장 함수
+      function saveData() {
+        // 모든 입력 필드의 값을 다시 확인하여 저장
+        const tbody = document.getElementById('dataTableBody');
+        let hasError = false;
+        
+        tbody.querySelectorAll('input').forEach(input => {
+          const dayIdx = parseInt(input.dataset.day);
+          const type = input.dataset.type;
+          let value = parseFloat(input.value) || 0;
+          
+          // 유효성 검사
+          if (type === 'stress' && (value < 1 || value > 10)) {
+            const dayName = input.closest('tr').firstElementChild.textContent;
+            alert(`${dayName}요일의 스트레스 값은 1~10 사이여야 합니다.`);
+            input.focus();
+            hasError = true;
+          } else if (type === 'food' && (value < 0 || value > 4)) {
+            const dayName = input.closest('tr').firstElementChild.textContent;
+            alert(`${dayName}요일의 배달 음식 값은 0~4 사이여야 합니다.`);
+            input.focus();
+            hasError = true;
+          } else {
+            weekly[dayIdx][type] = value;
+          }
+        });
+        
+        if (hasError) return;
+        
+        // 데이터 업데이트
+        updateData();
+        
+        // 주 단위로 저장
+        saveCurrentWeek();
+        alert('데이터가 저장되었습니다.');
+      }
+
+      // KPI 업데이트 함수
+      function updateKPI() {
+        if (stressData.length === 0 || sleepData.length === 0) {
+          document.querySelector('.kpi-grid .kpi-card:nth-child(1) .kpi-value').innerHTML = 
+            `<span class="kpi-unit">-</span>`;
+          document.querySelector('.kpi-grid .kpi-card:nth-child(2) .kpi-value').innerHTML = 
+            `<span class="kpi-unit">-</span>`;
+          document.querySelector('.kpi-grid .kpi-card:nth-child(3) .kpi-value').innerHTML = 
+            `<span class="kpi-unit">-</span>`;
+          document.querySelector('.kpi-grid .kpi-card:nth-child(4) .kpi-value').innerHTML = 
+            `<span class="kpi-unit">-</span>`;
+          return;
+        }
+        
+        const avgStress = (stressData.reduce((a, b) => a + b, 0) / stressData.length).toFixed(1);
+        const maxStressDay = labels[stressData.indexOf(Math.max(...stressData))];
+        const maxStressValue = Math.max(...stressData);
+        const minStressDay = labels[stressData.indexOf(Math.min(...stressData))];
+        const minStressValue = Math.min(...stressData);
+        const avgSleep = (sleepData.reduce((a, b) => a + b, 0) / sleepData.length).toFixed(1);
+        
+        document.querySelector('.kpi-grid .kpi-card:nth-child(1) .kpi-value').innerHTML = 
+          `${avgStress}<span class="kpi-unit">/10</span>`;
+        document.querySelector('.kpi-grid .kpi-card:nth-child(2) .kpi-value').innerHTML = 
+          `${maxStressDay}요일<span class="kpi-unit">(${maxStressValue}점)</span>`;
+        document.querySelector('.kpi-grid .kpi-card:nth-child(3) .kpi-value').innerHTML = 
+          `${minStressDay}요일<span class="kpi-unit">(${minStressValue}점)</span>`;
+        document.querySelector('.kpi-grid .kpi-card:nth-child(4) .kpi-value').innerHTML = 
+          `${avgSleep}<span class="kpi-unit">시간</span>`;
+      }
+
+      // 초기 KPI 업데이트
+      updateKPI();
+
+      // VS 그래프 생성/업데이트 함수들
+      function updateVSChartSleep() {
+        const ctx = document.getElementById('vsChartSleep');
+        if (vsChartSleep) vsChartSleep.destroy();
+        
+        // 빈 데이터 처리
+        if (sleepData.length === 0 || stressData.length === 0) {
+          vsChartSleep = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: [],
+              datasets: []
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false }
+              },
+              scales: {
+                x: { display: false },
+                y: { display: false }
+              }
+            }
+          });
+          return;
+        }
+
+        vsChartSleep = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: '수면 시간',
+                data: sleepData,
+                backgroundColor: '#6100FF',
+                yAxisID: 'y',
+                barThickness: 28,
+              },
+              {
+                label: '스트레스',
+                data: stressData,
+                type: 'line',
+                borderColor: '#4188de',
+                backgroundColor: 'rgba(65, 136, 222, 0.1)',
+                yAxisID: 'y1',
+                borderWidth: 4,
+                pointRadius: 5,
+                pointBackgroundColor: '#4188de',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                tension: 0.3,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { mode: 'index', intersect: false }
+              },
+            scales: {
+              x: { ticks: { font: { size: 9 } }, grid: { display: false } },
+              y: {
+                position: 'left',
+                title: { display: true, text: '수면 시간 (시간)', font: { size: 10 } },
+                ticks: { font: { size: 8 }, stepSize: 1 },
+                min: 0, max: 8,
+              },
+              y1: {
+                position: 'right',
+                title: { display: true, text: '스트레스 (1~10)', font: { size: 10 } },
+                ticks: { font: { size: 8 }, stepSize: 1 },
+                min: 0, max: 10,
+                grid: { drawOnChartArea: false },
+              },
+            },
+          },
+        });
+      }
+
+      function updateVSChartStudy() {
+        const ctx = document.getElementById('vsChartStudy');
+        if (vsChartStudy) vsChartStudy.destroy();
+        
+        // 빈 데이터 처리
+        if (studyData.length === 0 || stressData.length === 0) {
+          vsChartStudy = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: [],
+              datasets: []
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false }
+              },
+              scales: {
+                x: { display: false },
+                y: { display: false }
+              }
+            }
+          });
+          return;
+        }
+
+        vsChartStudy = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: '공부시간',
+                data: studyData,
+                backgroundColor: '#39C3B6',
+                yAxisID: 'y',
+                barThickness: 28,
+              },
+              {
+                label: '스트레스',
+                data: stressData,
+                type: 'line',
+                borderColor: '#4188de',
+                backgroundColor: 'rgba(65, 136, 222, 0.1)',
+                yAxisID: 'y1',
+                borderWidth: 4,
+                pointRadius: 5,
+                pointBackgroundColor: '#4188de',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                tension: 0.3,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { mode: 'index', intersect: false }
+              },
+            scales: {
+              x: { ticks: { font: { size: 9 } }, grid: { display: false } },
+              y: {
+                position: 'left',
+                title: { display: true, text: '공부시간 (시간)', font: { size: 10 } },
+                ticks: { font: { size: 8 }, stepSize: 2 },
+                min: 0, max: 14,
+              },
+              y1: {
+                position: 'right',
+                title: { display: true, text: '스트레스 (1~10)', font: { size: 10 } },
+                ticks: { font: { size: 8 }, stepSize: 1 },
+                min: 0, max: 10,
+                grid: { drawOnChartArea: false },
+              },
+            },
+          },
+        });
+      }
+
+      function updateVSChartFood() {
+        const ctx = document.getElementById('vsChartFood');
+        if (vsChartFood) vsChartFood.destroy();
+        
+        // 빈 데이터 처리
+        if (foodData.length === 0 || stressData.length === 0) {
+          vsChartFood = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: [],
+              datasets: []
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false }
+              },
+              scales: {
+                x: { display: false },
+                y: { display: false }
+              }
+            }
+          });
+          return;
+        }
+
+        vsChartFood = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: '배달 음식',
+                data: foodData,
+                backgroundColor: '#F59917',
+                yAxisID: 'y',
+                barThickness: 28,
+              },
+              {
+                label: '스트레스',
+                data: stressData,
+                type: 'line',
+                borderColor: '#4188de',
+                backgroundColor: 'rgba(65, 136, 222, 0.1)',
+                yAxisID: 'y1',
+                borderWidth: 4,
+                pointRadius: 5,
+                pointBackgroundColor: '#4188de',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                tension: 0.3,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { mode: 'index', intersect: false }
+              },
+            scales: {
+              x: { ticks: { font: { size: 9 } }, grid: { display: false } },
+              y: {
+                position: 'left',
+                title: { display: true, text: '배달 음식 소비', font: { size: 10 } },
+                ticks: { font: { size: 8 }, stepSize: 1 },
+                min: 0, max: 4,
+              },
+              y1: {
+                position: 'right',
+                title: { display: true, text: '스트레스 (1~10)', font: { size: 10 } },
+                ticks: { font: { size: 8 }, stepSize: 1 },
+                min: 0, max: 10,
+                grid: { drawOnChartArea: false },
+              },
+            },
+          },
+        });
+      }
+
+      function updateVSCharts() {
+        updateVSChartSleep();
+        updateVSChartStudy();
+        updateVSChartFood();
+        
+        // 범례 이벤트 설정
+        setTimeout(() => {
+          setupLegendEvents();
+        }, 50);
+      }
+
+      // 범례 클릭 이벤트 설정
+      function setupLegendEvents() {
+        // 수면 vs 스트레스 범례
+        if (vsChartSleep) {
+          const legendSleep = document.getElementById('legendSleep');
+          if (legendSleep) {
+            legendSleep.querySelectorAll('.legend-item').forEach((item, idx) => {
+              item.onclick = (e) => {
+                e.stopPropagation();
+                const checkbox = item.querySelector('.legend-checkbox');
+                const isChecked = checkbox.classList.contains('checked');
+                
+                if (isChecked) {
+                  checkbox.classList.remove('checked');
+                  item.classList.add('disabled');
+                  vsChartSleep.setDatasetVisibility(idx, false);
+                } else {
+                  checkbox.classList.add('checked');
+                  item.classList.remove('disabled');
+                  vsChartSleep.setDatasetVisibility(idx, true);
+                }
+                vsChartSleep.update();
+              };
+            });
+          }
+        }
+
+        // 공부 vs 스트레스 범례
+        if (vsChartStudy) {
+          const legendStudy = document.getElementById('legendStudy');
+          if (legendStudy) {
+            legendStudy.querySelectorAll('.legend-item').forEach((item, idx) => {
+              item.onclick = (e) => {
+                e.stopPropagation();
+                const checkbox = item.querySelector('.legend-checkbox');
+                const isChecked = checkbox.classList.contains('checked');
+                
+                if (isChecked) {
+                  checkbox.classList.remove('checked');
+                  item.classList.add('disabled');
+                  vsChartStudy.setDatasetVisibility(idx, false);
+                } else {
+                  checkbox.classList.add('checked');
+                  item.classList.remove('disabled');
+                  vsChartStudy.setDatasetVisibility(idx, true);
+                }
+                vsChartStudy.update();
+              };
+            });
+          }
+        }
+
+        // 음식 vs 스트레스 범례
+        if (vsChartFood) {
+          const legendFood = document.getElementById('legendFood');
+          if (legendFood) {
+            legendFood.querySelectorAll('.legend-item').forEach((item, idx) => {
+              item.onclick = (e) => {
+                e.stopPropagation();
+                const checkbox = item.querySelector('.legend-checkbox');
+                const isChecked = checkbox.classList.contains('checked');
+                
+                if (isChecked) {
+                  checkbox.classList.remove('checked');
+                  item.classList.add('disabled');
+                  vsChartFood.setDatasetVisibility(idx, false);
+                } else {
+                  checkbox.classList.add('checked');
+                  item.classList.remove('disabled');
+                  vsChartFood.setDatasetVisibility(idx, true);
+                }
+                vsChartFood.update();
+              };
+            });
+          }
+        }
+      }
+
+      // 히트맵 업데이트 함수
+      function updateHeatmap() {
+        const heatmapBody = document.getElementById('heatmapBody');
+        heatmapBody.innerHTML = '';
+        
+        if (weekly.length === 0) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = '<td colspan="6" style="text-align: center; color: #767676; padding: 20px;">데이터가 없습니다</td>';
+          heatmapBody.appendChild(tr);
+          return;
+        }
+        
+        const maxStress = Math.max(...weekly.map((d) => d.stress));
+        const minStress = Math.min(...weekly.map((d) => d.stress));
+        
+        weekly.forEach((row) => {
+          const intensity = (row.stress - minStress) / (maxStress - minStress);
+          const tr = document.createElement('tr');
+          
+          let heatClass = 'heat-low';
+          if (intensity > 0.75) heatClass = 'heat-very-high';
+          else if (intensity > 0.5) heatClass = 'heat-high';
+          else if (intensity > 0.25) heatClass = 'heat-mid';
+          
+          tr.innerHTML = `
+            <td class="heatmap-cell">${row.day}</td>
+            <td class="heatmap-cell">${row.sleep.toFixed(1)}h</td>
+            <td class="heatmap-cell">${row.study.toFixed(1)}h</td>
+            <td class="heatmap-cell">${row.food}</td>
+            <td class="heatmap-cell heatmap-stress" style="color: ${intensity > 0.6 ? '#4188de' : intensity > 0.3 ? '#5da4ef' : '#77b4f0'}">${row.stress}</td>
+            <td>
+              <div class="heat-cell ${heatClass}" style="opacity: ${0.4 + intensity * 0.6}"></div>
+            </td>
+          `;
+          heatmapBody.appendChild(tr);
+        });
+      }
+
+      // 날짜 필터 변수
+      let allWeeksData = []; // 모든 주 데이터 저장
+      let currentWeekStart = null; // 현재 표시 중인 주의 시작일
+      let dateFilterStart = null;
+      let dateFilterEnd = null;
+      let dateRangeMode = 'start'; // 'start' or 'end'
+
+      // 주 시작일 계산 (월요일 기준)
+      function getWeekStart(date) {
+        const d = new Date(date);
+        const day = d.getDay();
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1); // 월요일로 조정
+        return new Date(d.setDate(diff));
+      }
+
+      // 주 끝일 계산 (일요일 기준)
+      function getWeekEnd(date) {
+        const weekStart = getWeekStart(date);
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekStart.getDate() + 6);
+        return weekEnd;
+      }
+
+      // 날짜를 YYYY-MM-DD 형식으로 변환
+      function formatDate(date) {
+        if (!date) return null;
+        const d = new Date(date);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      // 주 데이터를 주 단위로 저장/불러오기
+      function loadAllWeeksData() {
+        try {
+          const saved = localStorage.getItem('stressDashboardAllWeeks');
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          console.log('주 데이터 불러오기 실패:', e);
+        }
+        return [];
+      }
+
+      function saveAllWeeksData() {
+        try {
+          localStorage.setItem('stressDashboardAllWeeks', JSON.stringify(allWeeksData));
+        } catch (e) {
+          console.log('주 데이터 저장 실패:', e);
+        }
+      }
+
+      // 현재 주 데이터를 주 단위 데이터에 저장
+      function saveCurrentWeek() {
+        if (!currentWeekStart) {
+          // 현재 주 시작일이 없으면 오늘 기준으로 설정
+          currentWeekStart = getWeekStart(new Date());
+        }
+        
+        const weekKey = formatDate(currentWeekStart);
+        const existingIndex = allWeeksData.findIndex(w => w.weekStart === weekKey);
+        
+        const weekData = {
+          weekStart: weekKey,
+          weekEnd: formatDate(getWeekEnd(currentWeekStart)),
+          data: weekly.map(item => ({ ...item }))
+        };
+        
+        if (existingIndex >= 0) {
+          allWeeksData[existingIndex] = weekData;
+        } else {
+          allWeeksData.push(weekData);
+        }
+        
+        saveAllWeeksData();
+      }
+
+      // 특정 주 데이터 불러오기
+      function loadWeekData(weekStartDate) {
+        const weekKey = formatDate(getWeekStart(weekStartDate));
+        const weekData = allWeeksData.find(w => w.weekStart === weekKey);
+        
+        if (weekData && weekData.data) {
+          weekly = weekData.data.map(item => ({ ...item }));
+          currentWeekStart = new Date(weekData.weekStart);
+          return true;
+        }
+        return false;
+      }
+
+      // 커스텀 달력 변수
+      let calendarMonth = new Date().getMonth();
+      let calendarYear = new Date().getFullYear();
+
+      // 달력 토글
+      function toggleDateRangeCalendar() {
+        const calendar = document.getElementById('dateRangeCalendar');
+        if (calendar.classList.contains('show')) {
+          calendar.classList.remove('show');
+        } else {
+          calendar.classList.add('show');
+          renderCalendar();
+        }
+      }
+
+      // 달력 렌더링
+      function renderCalendar() {
+        const calendar = document.getElementById('dateRangeCalendar');
+        const monthNames = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
+        const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+        
+        const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+        const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+        const daysInPrevMonth = new Date(calendarYear, calendarMonth, 0).getDate();
+        
+        let html = `
+          <div class="calendar-header">
+            <button class="calendar-nav-btn" onclick="prevMonth()">←</button>
+            <div class="calendar-month-year">${calendarYear}년 ${monthNames[calendarMonth]}</div>
+            <button class="calendar-nav-btn" onclick="nextMonth()">→</button>
+          </div>
+          <div class="calendar-weekdays">
+            ${weekdays.map(day => `<div class="calendar-weekday">${day}</div>`).join('')}
+          </div>
+          <div class="calendar-days">
+        `;
+        
+        // 이전 달의 마지막 날짜들
+        for (let i = firstDay - 1; i >= 0; i--) {
+          const date = daysInPrevMonth - i;
+          const dateObj = new Date(calendarYear, calendarMonth - 1, date);
+          html += `<div class="calendar-day other-month" data-date="${formatDate(dateObj)}">${date}</div>`;
+        }
+        
+        // 현재 달의 날짜들
+        for (let date = 1; date <= daysInMonth; date++) {
+          const dateObj = new Date(calendarYear, calendarMonth, date);
+          const dateStr = formatDate(dateObj);
+          let classes = 'calendar-day';
+          let isDisabled = false;
+          
+          // 7일 범위 제한: 시작일이 선택된 경우 종료일은 시작일로부터 6일 후까지만 선택 가능
+          if (dateFilterStart && !dateFilterEnd && dateRangeMode === 'end') {
+            const daysDiff = Math.ceil((dateObj - dateFilterStart) / (1000 * 60 * 60 * 24));
+            if (daysDiff < 0 || daysDiff > 6) {
+              classes += ' disabled';
+              isDisabled = true;
+            }
+          }
+          
+          if (dateFilterStart && dateFilterEnd) {
+            if (dateStr === formatDate(dateFilterStart)) {
+              classes += ' range-start';
+            } else if (dateStr === formatDate(dateFilterEnd)) {
+              classes += ' range-end';
+            } else if (dateObj >= dateFilterStart && dateObj <= dateFilterEnd) {
+              classes += ' in-range';
+            }
+          } else if (dateFilterStart && dateStr === formatDate(dateFilterStart)) {
+            classes += ' selected';
+          }
+          
+          if (isDisabled) {
+            html += `<div class="${classes}" data-date="${dateStr}">${date}</div>`;
+          } else {
+            html += `<div class="${classes}" data-date="${dateStr}" onclick="selectDate('${dateStr}')">${date}</div>`;
+          }
+        }
+        
+        // 다음 달의 첫 날짜들
+        const totalCells = firstDay + daysInMonth;
+        const remainingCells = 42 - totalCells; // 6주 * 7일 = 42
+        for (let date = 1; date <= remainingCells && date <= 14; date++) {
+          const dateObj = new Date(calendarYear, calendarMonth + 1, date);
+          html += `<div class="calendar-day other-month" data-date="${formatDate(dateObj)}">${date}</div>`;
+        }
+        
+        html += '</div>';
+        calendar.innerHTML = html;
+      }
+
+      // 이전 달
+      function prevMonth() {
+        calendarMonth--;
+        if (calendarMonth < 0) {
+          calendarMonth = 11;
+          calendarYear--;
+        }
+        renderCalendar();
+      }
+
+      // 다음 달
+      function nextMonth() {
+        calendarMonth++;
+        if (calendarMonth > 11) {
+          calendarMonth = 0;
+          calendarYear++;
+        }
+        renderCalendar();
+      }
+
+      // 날짜 선택 가능 여부 확인 (7일 범위 제한)
+      function isDateSelectable(dateObj, startDate) {
+        if (!startDate) return true; // 시작일이 없으면 모든 날짜 선택 가능
+        
+        const daysDiff = Math.ceil((dateObj - startDate) / (1000 * 60 * 60 * 24));
+        // 시작일로부터 0일(시작일 자체)부터 6일(총 7일)까지만 선택 가능
+        return daysDiff >= 0 && daysDiff <= 6;
+      }
+
+      // 날짜 선택
+      function selectDate(dateStr) {
+        const selectedDate = new Date(dateStr);
+        
+        if (!dateFilterStart || (dateFilterStart && dateFilterEnd)) {
+          // 시작일 선택 또는 재선택
+          dateFilterStart = selectedDate;
+          dateFilterEnd = null;
+          dateRangeMode = 'end';
+        } else {
+          // 종료일 선택 (7일 범위 제한)
+          const daysDiff = Math.ceil((selectedDate - dateFilterStart) / (1000 * 60 * 60 * 24));
+          
+          if (daysDiff < 0) {
+            // 선택한 날짜가 시작일보다 이전이면 시작일 재설정
+            dateFilterStart = selectedDate;
+            dateFilterEnd = null;
+            dateRangeMode = 'end';
+          } else if (daysDiff > 6) {
+            // 7일을 넘으면 시작일부터 6일 후로 고정
+            dateFilterEnd = new Date(dateFilterStart);
+            dateFilterEnd.setDate(dateFilterStart.getDate() + 6);
+            alert('주 단위 그래프는 7일(1주일) 범위만 선택 가능합니다.');
+            dateRangeMode = 'start';
+          } else {
+            // 정상 범위 내
+            dateFilterEnd = selectedDate;
+            dateRangeMode = 'start';
+          }
+        }
+        
+        updateDateRangeDisplay();
+        renderCalendar();
+        
+        // 달력은 계속 열려있도록 유지
+        const calendar = document.getElementById('dateRangeCalendar');
+        if (!calendar.classList.contains('show')) {
+          calendar.classList.add('show');
+        }
+      }
+
+      // 날짜 범위 표시 업데이트
+      function updateDateRangeDisplay() {
+        const display = document.getElementById('dateRangeText');
+        const displayElement = document.getElementById('dateRangeDisplay');
+        
+        if (dateFilterStart && dateFilterEnd) {
+          display.textContent = `${formatDate(dateFilterStart)} ~ ${formatDate(dateFilterEnd)}`;
+          displayElement.classList.add('selected');
+        } else if (dateFilterStart) {
+          display.textContent = `${formatDate(dateFilterStart)} ~ 종료일 선택`;
+          displayElement.classList.add('selected');
+        } else {
+          display.textContent = '날짜 범위 선택';
+          displayElement.classList.remove('selected');
+        }
+      }
+
+      // 날짜 필터 적용 함수
+      function applyDateFilter() {
+        if (!dateFilterStart || !dateFilterEnd) {
+          alert('시작일과 종료일을 모두 선택해주세요.');
+          return;
+        }
+        
+        if (dateFilterStart > dateFilterEnd) {
+          alert('시작일은 종료일보다 이전이어야 합니다.');
+          return;
+        }
+        
+        // 선택한 시작일부터 7일간의 날짜 생성
+        const selectedDates = [];
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        
+        for (let i = 0; i < 7; i++) {
+          const date = new Date(dateFilterStart);
+          date.setDate(dateFilterStart.getDate() + i);
+          const dayName = dayNames[date.getDay()];
+          selectedDates.push({
+            date: new Date(date),
+            dayName: dayName,
+            dateStr: formatDate(date)
+          });
+        }
+        
+        // 선택한 날짜 범위에 포함되는 모든 주 데이터 찾기 (여러 주에 걸칠 수 있음)
+        const relevantWeekData = allWeeksData.filter(w => {
+          const wStart = new Date(w.weekStart);
+          const wEnd = new Date(w.weekEnd);
+          return (wStart <= dateFilterEnd && wEnd >= dateFilterStart);
+        });
+        
+        // 선택한 시작일 기준으로 데이터 재구성
+        weekly = [];
+        
+        selectedDates.forEach(selDate => {
+          // 각 날짜에 대해 해당 날짜가 포함된 주 데이터 찾기
+          const dateWeekData = relevantWeekData.find(w => {
+            const wStart = new Date(w.weekStart);
+            const wEnd = new Date(w.weekEnd);
+            return (selDate.date >= wStart && selDate.date <= wEnd);
+          });
+          
+          if (dateWeekData && dateWeekData.data) {
+            // 해당 주 데이터에서 선택한 날짜의 요일에 맞는 데이터 찾기
+            const dayItem = dateWeekData.data.find(item => item.day === selDate.dayName);
+            if (dayItem) {
+              weekly.push({
+                day: selDate.dayName,
+                sleep: dayItem.sleep || 0,
+                study: dayItem.study || 0,
+                food: dayItem.food || 0,
+                stress: dayItem.stress || 0,
+                date: selDate.dateStr
+              });
+            } else {
+              // 해당 요일 데이터가 없으면 기본값
+              weekly.push({
+                day: selDate.dayName,
+                sleep: 0,
+                study: 0,
+                food: 0,
+                stress: 0,
+                date: selDate.dateStr
+              });
+            }
+          } else {
+            // 해당 날짜에 대한 주 데이터가 없으면 기본값
+            weekly.push({
+              day: selDate.dayName,
+              sleep: 0,
+              study: 0,
+              food: 0,
+              stress: 0,
+              date: selDate.dateStr
+            });
+          }
+        });
+        
+        currentWeekStart = dateFilterStart;
+        
+        // labels를 선택한 시작일 기준으로 업데이트 (화요일부터 시작하면 화,수,목,금,토,일,월 순서)
+        labels.length = 0;
+        selectedDates.forEach(selDate => {
+          labels.push(selDate.dayName);
+        });
+        
+        // 데이터 업데이트
+        updateData();
+        initDataEditor();
+        
+        if (weekly.length > 0) {
+          alert(`필터가 적용되었습니다. (${formatDate(dateFilterStart)} ~ ${formatDate(dateFilterEnd)})`);
+        } else {
+          alert(`선택한 기간에 데이터가 없습니다. (${formatDate(dateFilterStart)} ~ ${formatDate(dateFilterEnd)})`);
+        }
+      }
+
+      // 날짜 필터 초기화 함수
+      function resetDateFilter() {
+        dateFilterStart = null;
+        dateFilterEnd = null;
+        dateRangeMode = 'start';
+        updateDateRangeDisplay();
+        
+        // 현재 주 데이터로 복원
+        const today = new Date();
+        const weekStart = getWeekStart(today);
+        loadWeekData(weekStart) || (weekly = defaultWeekly.map(item => ({ ...item })));
+        currentWeekStart = weekStart;
+        
+        renderCalendar();
+        updateData();
+        initDataEditor();
+      }
+
+      // 이번 주 선택
+      function selectThisWeek() {
+        const today = new Date();
+        const weekStart = getWeekStart(today);
+        const weekEnd = getWeekEnd(today);
+        
+        dateFilterStart = weekStart;
+        dateFilterEnd = weekEnd;
+        dateRangeMode = 'start';
+        updateDateRangeDisplay();
+        
+        renderCalendar();
+        applyDateFilter();
+      }
+
+      // 지난 주 선택
+      function selectLastWeek() {
+        const today = new Date();
+        const lastWeek = new Date(today);
+        lastWeek.setDate(today.getDate() - 7);
+        
+        const weekStart = getWeekStart(lastWeek);
+        const weekEnd = getWeekEnd(lastWeek);
+        
+        dateFilterStart = weekStart;
+        dateFilterEnd = weekEnd;
+        dateRangeMode = 'start';
+        updateDateRangeDisplay();
+        
+        renderCalendar();
+        applyDateFilter();
+      }
+
+      // 초기화 - 주 단위 데이터 초기화
+      allWeeksData = loadAllWeeksData();
+      const today = new Date();
+      currentWeekStart = getWeekStart(today);
+      
+      // 현재 주 데이터 불러오기
+      if (!loadWeekData(currentWeekStart)) {
+        weekly = defaultWeekly.map(item => ({ ...item }));
+        saveCurrentWeek();
+      }
+      
+      updateData();
+      initDataEditor();
+      updateHeatmap();
+      updateVSCharts();
+      
+      // 오늘 날짜로 기본값 설정 (이번 주)
+      setTimeout(() => {
+        const today = new Date();
+        const weekStart = getWeekStart(today);
+        const weekEnd = getWeekEnd(today);
+        
+        dateFilterStart = weekStart;
+        dateFilterEnd = weekEnd;
+        updateDateRangeDisplay();
+      }, 100);
+
+      // 달력 외부 클릭 시 닫기 (시작일과 종료일이 모두 선택된 경우에만)
+      document.addEventListener('click', (e) => {
+        const calendar = document.getElementById('dateRangeCalendar');
+        const display = document.getElementById('dateRangeDisplay');
+        
+        if (calendar && display && 
+            !calendar.contains(e.target) && 
+            !display.contains(e.target)) {
+          // 시작일과 종료일이 모두 선택된 경우에만 달력 닫기
+          if (dateFilterStart && dateFilterEnd) {
+            calendar.classList.remove('show');
+          }
+        }
+      });
+
+      // 로그아웃 함수
+      function handleLogout() {
+        if (confirm('로그아웃 하시겠습니까?')) {
+          alert('로그아웃되었습니다.');
+        }
+      }
+    </script>
+  </body>
+  </html>

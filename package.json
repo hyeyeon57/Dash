@@ -1,0 +1,13 @@
+{
+  "name": "stress-insight-dashboard",
+  "version": "1.0.0",
+  "description": "스트레스 인사이트 대시보드 - 수면, 공부, 음식, 주간 패턴 분석",
+  "main": "server.cjs",
+  "scripts": {
+    "start": "node server.cjs",
+    "dev": "node server.cjs"
+  },
+  "author": "",
+  "license": "MIT"
+}
+
